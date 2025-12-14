@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - Login</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons (Used for the chatbot page) --><script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom font and color setup */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f0f4f8; }
+
+        /* Define custom colors */
+        .bg-primary-blue { background-color: #003A69; }
+        .text-primary-blue { color: #003A69; }
+        .bg-accent-maroon { background-color: #BA0020; }
+        .hover\:bg-accent-maroon-dark:hover { background-color: #9e001b; }
+
+        /* Utility for Google/Microsoft Icons */
+        .icon-google {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23FFC107' d='M43.611 20.083H42V20h-20v8h11.832c-1.782 2.747-5.015 6.42-11.832 6.42-7.054 0-12.846-5.77-12.846-12.847s5.792-12.847 12.846-12.847c3.42 0 6.495 1.256 8.877 3.468l5.853-5.694c-3.793-3.6-8.875-5.836-14.73-5.836-12.757 0-23.23 10.473-23.23 23.23s10.473 23.23 23.23 23.23c12.18 0 17.75-8.73 17.75-17.38C44.75 23.013 43.611 20.083 43.611 20.083z'/%3E%3Cpath fill='%23FF3D00' d='M6.335 24c0-1.897.288-3.733.844-5.452l-6.529-5.029C-.099 17.514-1.5 20.65 0 24c0 3.35.9 6.486 2.65 9.481l6.529-5.029c-.556-1.719-.844-3.555-.844-5.452z'/%3E%3Cpath fill='%234CAF50' d='M22.083 44.917c6.26 0 11.72-2.316 15.26-6.07l-5.85-5.69c-2.02 2.05-4.8 3.39-9.41 3.39-5.74 0-10.51-3.83-12.27-8.91l-6.53 5.03c3.08 6.07 9.8 10.37 18.72 10.37z'/%3E%3Cpath fill='%231976D2' d='M43.611 20.083h-2.029v-.002h-2.009v.002h-17.57c.214-1.714.414-3.528.414-5.35c0-3.415-.654-6.84-2.122-9.76l-5.76 5.61c2.46 2.38 4.09 5.86 4.09 9.87s-1.63 7.49-4.09 9.87l5.76 5.61c1.468-2.92 2.122-6.345 2.122-9.76.008-1.822-.192-3.636-.414-5.35h17.57z'/%3E%3C/svg%3E")
+        }
+        .icon-microsoft {
+            /* Standard Microsoft icon colors */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3Cstyle%3E.cls-1%7Bfill:%23f25022;%7D.cls-2%7Bfill:%2300a4ef;%7D.cls-3%7Bfill:%237fba00;%7D.cls-4%7Bfill:%23ffb900;%7D%3C/style%3E%3C/defs%3E%3Ctitle%3Emicrosoft_logo%3C/title%3E%3Cpath class='cls-1' d='M2,2h14V16H2Z'/%3E%3Cpath class='cls-2' d='M16,2h14V16H16Z'/%3E%3Cpath class='cls-3' d='M2,16h14V30H2Z'/%3E%3Cpath class='cls-4' d='M16,16h14V30H16Z'/%3E%3C/svg%3E")
+        }
+        .social-btn {
+            background-size: 18px 18px;
+            background-repeat: no-repeat;
+            background-position: 1rem center;
+            padding-left: 2.75rem; /* Adjust padding to make room for icon */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <!-- Login Card Container --><div class="w-full max-w-sm p-6 bg-white rounded-xl shadow-2xl">
+
+        <!-- Header --><div class="flex flex-col items-center mb-6">
+            <!-- Luthra India Logo using reliable public URL (Increased Size) --><div class="mb-4 flex items-center justify-center w-24 h-24"> <!-- Increased size here --><img src="https://branding.luthraindia.com/assets/branding/logo-dark.png"
+                     alt="Luthra India Logo"
+                     class="w-full h-full object-contain"
+                     onerror="this.onerror=null; this.src='https://placehold.co/96x96/003A69/ffffff?text=LG'"> <!-- Placeholder also increased --></div>
+
+            <h1 class="text-3xl font-bold text-gray-800">chatbot</h1>
+            <p class="text-sm text-gray-500 mt-1">Sign in to start chatting</p>
+        </div>
+
+        <!-- Login Form --><form id="login-form" class="space-y-4">
+
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                <input type="text" id="username" required autocomplete="username"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition duration-150"
+                       placeholder="Enter your username">
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <input type="password" id="password" required autocomplete="current-password"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition duration-150"
+                       placeholder="Enter your password">
+            </div>
+
+            <!-- Login Status Message --><div id="login-message" class="text-sm text-center font-medium h-5">
+                <!-- Message will appear here --></div>
+
+            <!-- Submit Button (Maroon Accent) --><button type="submit" id="login-btn"
+                    class="w-full py-2 bg-accent-maroon text-white font-semibold rounded-lg shadow-md hover:bg-accent-maroon-dark focus:outline-none focus:ring-2 focus:ring-accent-maroon focus:ring-offset-2 transition duration-200 transform hover:scale-[1.01]">
+                Sign In
+            </button>
+        </form>
+
+        <!-- --- Social Login Section --- --><div class="mt-6">
+            <div class="relative flex items-center">
+                <div class="flex-grow border-t border-gray-300"></div>
+                <span class="flex-shrink mx-4 text-gray-500 text-sm">Or continue with</span>
+                <div class="flex-grow border-t border-gray-300"></div>
+            </div>
+
+            <div class="mt-4 flex space-x-3">
+
+                <!-- Google Button --><button onclick="handleSocialLogin('Google')"
+                        class="social-btn icon-google w-full flex items-center justify-center py-2 border border-gray-300 text-gray-700 font-medium rounded-lg shadow-sm hover:bg-gray-50 transition duration-150">
+                    Google
+                </button>
+
+                <!-- Microsoft Button --><button onclick="handleSocialLogin('Microsoft')"
+                        class="social-btn icon-microsoft w-full flex items-center justify-center py-2 border border-gray-300 text-gray-700 font-medium rounded-lg shadow-sm hover:bg-gray-50 transition duration-150">
+                    Microsoft
+                </button>
+            </div>
+        </div>
+        <!-- --- End Social Login Section --- --></div> <!-- End of Login Card Container --><script>
+        // Note: Lucide icons are still loaded but not used on this page.
+        // Keeping the script load for the companion chat page.
+
+        const loginForm = document.getElementById('login-form');
+        const loginMessage = document.getElementById('login-message');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+
+        // --- Mock Social Login Handler ---
+        function handleSocialLogin(provider) {
+            loginMessage.className = 'text-sm text-center font-medium h-5 text-gray-500';
+            loginMessage.textContent = `Initiating login with ${provider}... (Placeholder)`;
+        }
+
+        // --- Traditional Login Handler ---
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Clear previous message
+            loginMessage.textContent = '';
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Signing In...';
+
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+
+            try {
+                const url = window.location.origin + '/api/login';
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Save username to sessionStorage for display on chatbot page
+                    sessionStorage.setItem('username', data.username);
+                    // Redirect to the chatbot page
+                    window.location.href = data.redirect || '/chatbot';
+                } else {
+                    // Display error message
+                    loginMessage.className = 'text-sm text-center font-medium h-5 text-red-600';
+                    loginMessage.textContent = data.message || "Login failed. Please try again.";
+                }
+
+            } catch (error) {
+                console.error("Network or Fetch Error:", error);
+                loginMessage.className = 'text-sm text-center font-medium h-5 text-red-600';
+                loginMessage.textContent = "Could not connect to the server. Check console for details.";
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Sign In';
+            }
+        });
+
+    </script>
+</body>
+</html>

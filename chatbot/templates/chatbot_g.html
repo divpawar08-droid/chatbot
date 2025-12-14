@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini AI Assistant - User</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom font and color setup */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f0f4f8; }
+
+        /* Define custom colors */
+        .bg-primary-blue { background-color: #003A69; }
+        .text-primary-blue { color: #003A69; }
+        .bg-accent-maroon { background-color: #BA0020; }
+        .hover\:bg-accent-maroon-dark:hover { background-color: #9e001b; }
+        .bg-ai-mode { background-color: #BA0020; }
+        .bg-ai-mode-dark:hover { background-color: #002847; }
+
+
+        /* Hide scrollbar for aesthetics, but allow scrolling */
+        .chat-area::-webkit-scrollbar, .sidebar-scroll::-webkit-scrollbar { display: none; }
+        .chat-area, .sidebar-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+        }
+
+        /* Sidebar Styling */
+        #sidebar {
+            width: 280px;
+            transition: width 0.3s ease-in-out;
+            flex-shrink: 0; /* Prevents shrinking when main content is full */
+        }
+        #sidebar.collapsed {
+            width: 75px; /* w-16 */
+        }
+
+        /* Typing indicator dots animation */
+        @keyframes typing-dot {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        .typing-dot-1 { animation: typing-dot 1.4s infinite; }
+        .typing-dot-2 { animation: typing-dot 1.4s infinite 0.2s; }
+        .typing-dot-3 { animation: typing-dot 1.4s infinite 0.4s; }
+    </style>
+</head>
+<body class="flex flex-col h-screen antialiased">
+
+    <!-- Main Chat Card Container (Responsive and Elevated) -->
+    <div class="flex flex-grow w-full max-w-7xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden my-0 sm:my-6">
+
+        <!-- Collapsible Sidebar -->
+        <aside id="sidebar" class="bg-gray-50 border-r border-gray-200 flex flex-col p-4">
+
+            <!-- Sidebar Header & Toggle Button -->
+            <div class="flex items-center justify-between mb-4">
+                <div id="sidebar-header-content" class="flex items-center space-x-2 transition-opacity duration-300">
+                    <i data-lucide="layout-sidebar-left" class="w-6 h-6 text-primary-blue"></i>
+                    <h2 class="text-xl font-bold text-gray-800">History</h2>
+                </div>
+                <button onclick="toggleSidebar()"
+                        class="p-2 text-gray-600 rounded-full hover:bg-gray-200 transition duration-150">
+                    <i id="sidebar-toggle-icon" data-lucide="chevrons-left" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Action Buttons: New Chat & Add Image -->
+            <div id="action-buttons" class="space-y-2 mb-6">
+                <!-- New Chat Button -->
+                <button onclick="startNewChat()"
+                        class="w-full flex items-center p-3 text-white bg-accent-maroon rounded-lg hover:bg-accent-maroon-dark transition duration-200 shadow-md">
+                    <i data-lucide="plus-circle" class="w-5 h-5 mr-3 flex-shrink-0"></i>
+                    <span class="font-medium text-sm whitespace-nowrap overflow-hidden text-left">New Chat</span>
+                </button>
+
+                <!-- Add Image Button (Mock functionality) -->
+                <button onclick="triggerFileInput()"
+                        class="w-full flex items-center p-3 text-gray-800 bg-gray-100 rounded-lg hover:bg-gray-200 transition duration-200 shadow-sm">
+                    <i data-lucide="image" class="w-5 h-5 mr-3 flex-shrink-0"></i>
+                    <span class="font-medium text-sm whitespace-nowrap overflow-hidden text-left">Add Image/File</span>
+                </button>
+                <input type="file" id="file-input" style="display:none;" onchange="handleFileSelect(event)" />
+            </div>
+
+            <!-- Past Chats List -->
+            <div id="past-chats-container" class="flex flex-col flex-grow min-h-0 pt-2 border-t border-gray-200">
+                <h3 id="past-chats-title" class="text-sm font-semibold text-gray-500 uppercase mb-2 ml-1 transition-opacity duration-300">Past Chats</h3>
+                <div id="past-chats-list" class="space-y-1 overflow-y-auto sidebar-scroll">
+                    <!-- Past chat items will be injected here by JS -->
+                </div>
+                <div id="no-chats-message" class="text-xs text-gray-400 italic mt-4 text-center hidden">No past chats yet.</div>
+            </div>
+
+        </aside>
+
+        <!-- Main Chat Content -->
+        <div id="chat-content" class="flex flex-col flex-grow w-full max-w-full">
+
+            <!-- Header (Clean and Separated) -->
+            <header class="p-4 border-b border-gray-200 bg-white flex items-center justify-between">
+               <div>                    <h1 class="text-xl font-bold text-gray-800">Chatbot</h1>
+                </div>
+                <!-- Action Buttons (Mode Switch & Logout) -->
+                <div class="flex items-center space-x-3">
+                    <!-- Switch Mode Button -->
+                    <button id="switch-mode-btn" onclick="toggleChatMode()"
+                            class="flex items-center px-3 py-1 text-sm font-medium text-white rounded-full transition duration-200 shadow-md">
+                        <!-- Content updated by JavaScript -->
+                    </button>
+
+                    <!-- User Display & Logout -->
+                    <div class="flex items-center space-x-2">
+                        <div id="user-display"
+                            class="flex items-center space-x-2 px-3 py-1 text-sm font-medium text-gray-600 rounded-full bg-gray-50 transition duration-150">
+                            <span class="hidden sm:inline text-gray-600" id="current-username">Logged in as: User</span>
+                            <i data-lucide="user-circle" class="w-4 h-4"></i>
+                        </div>
+
+                        <!-- Logout Button -->
+                        <button onclick="handleLogout()"
+                                class="flex items-center px-3 py-1 text-sm font-medium text-white bg-gray-700 rounded-full hover:bg-gray-800 transition duration-200 shadow-md">
+                            <i data-lucide="log-out" class="w-4 h-4 mr-1"></i>
+                            <span class="hidden sm:inline">Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Mode Status Bar (Dynamic Banner) - ALWAYS MAROON -->
+            <div id="mode-status-bar" class="p-2 text-center text-sm font-medium text-white transition-colors duration-300 bg-accent-maroon">
+                <!-- Content updated by JavaScript based on the chat mode -->
+            </div>
+
+            <!-- Chat Area (Scrollable Message History) -->
+            <main id="chat-messages" class="chat-area flex-grow p-4 sm:p-6 overflow-y-auto space-y-5">
+                <!-- Initial Welcome Message (Bot) -->
+                <div class="flex justify-start">
+                    <div class="flex items-start space-x-3 max-w-xs sm:max-w-md lg:max-w-lg">
+                        <div class="flex-shrink-0 w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-primary-blue">
+                            <i data-lucide="bot" class="w-5 h-5"></i>
+                        </div>
+                        <div class="bg-gray-50 text-gray-800 p-3 rounded-2xl rounded-tl-sm shadow-sm border border-gray-200/50">
+                            <p class="text-sm font-medium">Hello, <strong id="welcome-username">User</strong>! I'm the AI Assistant. Use the sidebar to manage your history, or start chatting now!</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Dynamic Messages and Typing Indicator will be appended here -->
+            </main>
+
+            <!-- Input Area (Floating/Elevated Footer) -->
+            <footer class="p-4 bg-white border-t border-gray-100 flex-shrink-0">
+                <form id="message-form" class="flex items-center w-full space-x-3 bg-white p-2 rounded-full shadow-lg border border-gray-200">
+
+                    <!-- Text Input Field -->
+                    <input type="text" id="user-input" placeholder="Ask Gemini a question..." required
+                            class="flex-grow px-2 py-1 text-gray-700 bg-transparent focus:outline-none"
+                            autocomplete="off" />
+
+                    <!-- Send Button (Maroon Accent) -->
+                    <button type="submit" id="send-btn"
+                            class="p-3 bg-accent-maroon text-white rounded-full hover:bg-accent-maroon-dark focus:outline-none focus:ring-2 focus:ring-accent-maroon focus:ring-offset-2 transition duration-200 transform hover:scale-[1.05]">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                    </button>
+                </form>
+            </footer>
+        </div> <!-- End of #chat-content -->
+
+    </div> <!-- End of Main Chat Card Container -->
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // --- DOM Elements & State ---
+        const CHAT_HISTORY_KEY = 'chatHistory_';
+        let currentChatId = 'new-chat-' + Date.now();
+        let currentChatMessages = [];
+        let chatMode = 'AI';
+        let userName = sessionStorage.getItem('username') || 'Guest';
+
+        const chatMessages = document.getElementById('chat-messages');
+        const messageForm = document.getElementById('message-form');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-btn');
+        const switchModeBtn = document.getElementById('switch-mode-btn');
+        const modeStatusBar = document.getElementById('mode-status-bar');
+        const currentUsernameSpan = document.getElementById('current-username');
+        const welcomeUsernameStrong = document.getElementById('welcome-username');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggleIcon = document.getElementById('sidebar-toggle-icon');
+        const sidebarHeaderContent = document.getElementById('sidebar-header-content');
+        const pastChatsList = document.getElementById('past-chats-list');
+        const noChatsMessage = document.getElementById('no-chats-message');
+        const pastChatsTitle = document.getElementById('past-chats-title');
+
+
+        // --- UI & Layout Functions ---
+
+        /**
+         * Toggles the collapsible sidebar state.
+         */
+        function toggleSidebar() {
+            const isCollapsed = sidebar.classList.toggle('collapsed');
+
+            // Adjust sidebar appearance and icon
+            if (isCollapsed) {
+                sidebarToggleIcon.setAttribute('data-lucide', 'chevrons-right');
+                sidebarHeaderContent.classList.add('opacity-0', 'w-0', 'hidden');
+                pastChatsTitle.classList.add('opacity-0', 'hidden');
+                document.querySelectorAll('#action-buttons span').forEach(el => el.classList.add('hidden'));
+            } else {
+                sidebarToggleIcon.setAttribute('data-lucide', 'chevrons-left');
+                sidebarHeaderContent.classList.remove('opacity-0', 'w-0', 'hidden');
+                pastChatsTitle.classList.remove('opacity-0', 'hidden');
+                document.querySelectorAll('#action-buttons span').forEach(el => el.classList.remove('hidden'));
+            }
+            lucide.createIcons();
+        }
+
+        /**
+         * Scrolls the chat area to the very bottom.
+         */
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // --- History & Chat Management Functions ---
+
+        /**
+         * Loads all past chats from localStorage and renders the sidebar list.
+         */
+        function initPastChats() {
+            const chats = loadAllChats();
+            pastChatsList.innerHTML = '';
+
+            if (chats.length === 0) {
+                noChatsMessage.classList.remove('hidden');
+            } else {
+                noChatsMessage.classList.add('hidden');
+                chats.forEach(chat => {
+                    if (chat.id !== currentChatId) {
+                        const firstMessage = chat.messages.find(m => m.sender === 'user')?.text || "New Chat...";
+                        const chatItem = document.createElement('div');
+                        chatItem.className = 'flex items-center justify-between p-2 text-sm text-gray-700 rounded-lg cursor-pointer hover:bg-gray-200 transition duration-150 group';
+                        chatItem.title = firstMessage;
+                        chatItem.onclick = () => loadChat(chat.id);
+                        chatItem.innerHTML = `
+                            <span class="truncate whitespace-nowrap overflow-hidden text-left">${firstMessage.substring(0, 30)}...</span>
+                            <i data-lucide="trash" class="w-4 h-4 ml-2 text-gray-400 opacity-0 group-hover:opacity-100 transition duration-150" onclick="event.stopPropagation(); deleteChat('${chat.id}')"></i>
+                        `;
+                        pastChatsList.appendChild(chatItem);
+                    }
+                });
+            }
+            lucide.createIcons();
+        }
+
+        /**
+         * Saves the current chat to localStorage.
+         */
+        function saveCurrentChat() {
+            if (currentChatMessages.length === 0) return;
+
+            const allChats = loadAllChats().filter(chat => chat.id !== currentChatId);
+            const newChatEntry = {
+                id: currentChatId,
+                messages: currentChatMessages,
+                timestamp: Date.now()
+            };
+            allChats.unshift(newChatEntry); // Add to the top
+
+            localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(allChats));
+        }
+
+        /**
+         * Retrieves all chats from localStorage.
+         */
+        function loadAllChats() {
+            try {
+                const json = localStorage.getItem(CHAT_HISTORY_KEY);
+                return json ? JSON.parse(json) : [];
+            } catch (e) {
+                console.error("Error loading chat history:", e);
+                return [];
+            }
+        }
+
+        /**
+         * Starts a new conversation, saving the current one if needed.
+         */
+        function startNewChat() {
+            saveCurrentChat();
+            currentChatId = 'new-chat-' + Date.now();
+            currentChatMessages = [];
+            chatMessages.innerHTML = '';
+
+            // Add system message for the new chat
+            addSystemMessage("New conversation started. Your previous chat was saved to history.");
+            // Re-display the welcome message
+            addMessage(`Hello, **${userName}**! I'm the AI Assistant. Use the sidebar to manage your history, or start chatting now!`, 'model', false);
+
+            initPastChats();
+        }
+
+        /**
+         * Deletes a specific chat from history.
+         */
+        function deleteChat(idToDelete) {
+            const allChats = loadAllChats().filter(chat => chat.id !== idToDelete);
+            localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(allChats));
+            if (idToDelete === currentChatId) {
+                // If deleting the current chat, start a new one
+                startNewChat();
+            } else {
+                initPastChats();
+            }
+            addSystemMessage(`Chat history item deleted.`);
+        }
+
+        /**
+         * Loads a selected chat history into the main view.
+         */
+        function loadChat(idToLoad) {
+            if (idToLoad === currentChatId) return; // Already loaded
+
+            saveCurrentChat(); // Save the current chat before switching
+
+            const chatToLoad = loadAllChats().find(chat => chat.id === idToLoad);
+            if (!chatToLoad) return;
+
+            currentChatId = idToLoad;
+            currentChatMessages = chatToLoad.messages;
+            chatMessages.innerHTML = ''; // Clear display
+
+            currentChatMessages.forEach(msg => {
+                // The third argument (false) prevents saving the message again
+                addMessage(msg.text, msg.sender, false);
+            });
+
+            addSystemMessage(`Chat history **${currentChatId}** loaded. You can continue this conversation.`);
+            initPastChats(); // Update the sidebar
+        }
+
+
+        // --- UI Initialization and Mode Switching ---
+
+        /**
+         * Initializes the UI with the dynamic username and chat mode.
+         */
+        async function fetchInitialMode() {
+            currentUsernameSpan.textContent = `Logged in as: ${userName}`;
+            welcomeUsernameStrong.textContent = userName;
+            updateModeUI('AI');
+            initPastChats(); // Initialize past chats on load
+        }
+
+        /**
+         * Updates the UI to reflect the current chat mode ('AI' or 'HUMAN').
+         */
+        function updateModeUI(mode) {
+            chatMode = mode;
+
+            modeStatusBar.className = 'p-2 text-center text-sm font-medium text-white transition-colors duration-300 bg-accent-maroon';
+
+            if (mode === 'HUMAN') {
+                modeStatusBar.innerHTML = '🚨 **HUMAN AGENT MODE:** Your messages are being sent to a support representative. Click the button above to switch back to the AI.';
+                switchModeBtn.classList.remove('bg-accent-maroon', 'hover:bg-accent-maroon-dark');
+                switchModeBtn.classList.add('bg-ai-mode', 'hover:bg-ai-mode-dark');
+                switchModeBtn.innerHTML = '<i data-lucide="bot" class="w-4 h-4 mr-1"></i><span>Switch to AI</span>';
+                userInput.placeholder = "Message for the human agent...";
+            } else { // AI Mode
+                modeStatusBar.innerHTML = ' **GEMINI AI MODE (Real-time):** Chatting with a highly responsive AI. Use the button to escalate to human support.';
+                switchModeBtn.classList.remove('bg-ai-mode', 'hover:bg-ai-mode-dark');
+                switchModeBtn.classList.add('bg-accent-maroon', 'hover:bg-accent-maroon-dark');
+                switchModeBtn.innerHTML = '<i data-lucide="user-plus" class="w-4 h-4 mr-1"></i><span>Talk to a Human</span>';
+                userInput.placeholder = "Ask Gemini a question...";
+            }
+            lucide.createIcons();
+        }
+
+        /**
+         * Calls the Flask endpoint to toggle the chat mode and updates the UI.
+         */
+        async function toggleChatMode() {
+            try {
+                const url = window.location.origin + '/api/switch_mode';
+                const response = await fetch(url, { method: 'POST' });
+
+                if (!response.ok) throw new Error("Failed to switch mode on server.");
+
+                const data = await response.json();
+                updateModeUI(data.new_mode);
+
+                const systemMessage = data.new_mode === 'HUMAN'
+                    ? "SYSTEM: Mode switched. Your conversation is now in the queue for a human agent."
+                    : "SYSTEM: Mode switched back to AI Assistant. How can I help you next?";
+
+                addSystemMessage(systemMessage);
+
+            } catch (error) {
+                console.error("Mode switch error:", error.message);
+                const newMode = chatMode === 'AI' ? 'HUMAN' : 'AI';
+                updateModeUI(newMode);
+                addSystemMessage(`SYSTEM (MOCK): Mode switched to ${newMode}. Check your Flask server.`);
+            }
+        }
+
+        /**
+         * Handles the logout process.
+         */
+        async function handleLogout() {
+            saveCurrentChat(); // Save current chat before logging out
+            try {
+                const url = window.location.origin + '/api/logout';
+                const response = await fetch(url, { method: 'POST' });
+
+                if (response.ok) {
+                    sessionStorage.removeItem('username');
+                    const data = await response.json();
+                    window.location.href = data.redirect || '/login';
+                } else {
+                    addSystemMessage("Logout failed on the server.");
+                }
+            } catch (error) {
+                console.error("Logout network error:", error);
+                addSystemMessage("Network error during logout.");
+            }
+        }
+
+
+        // --- Message Display and Send Logic ---
+
+        /**
+         * Shows the bot typing indicator.
+         */
+        function showTypingIndicator() {
+            let indicator = document.getElementById('typing-indicator');
+            if (indicator) return;
+
+            indicator = document.createElement('div');
+            indicator.id = 'typing-indicator';
+            indicator.className = 'flex justify-start mb-4';
+
+            const isHuman = chatMode === 'HUMAN';
+
+            indicator.innerHTML = `
+                <div class="flex items-start space-x-3 max-w-xs sm:max-w-md lg:max-w-lg">
+                    <div class="flex-shrink-0 w-8 h-8 ${isHuman ? 'bg-accent-maroon text-white' : 'bg-primary-blue text-white'} rounded-full flex items-center justify-center">
+                        <i data-lucide="${isHuman ? 'person-standing' : 'bot'}" class="w-5 h-5"></i>
+                    </div>
+                    <div class="bg-gray-100 text-gray-600 p-3 rounded-2xl rounded-tl-sm shadow-sm border border-gray-200/50 flex items-center space-x-2">
+                        <span class="text-sm italic">${isHuman ? 'Agent is reviewing' : 'AI is thinking...'}</span>
+                        <div class="flex space-x-1">
+                            <span class="w-1.5 h-1.5 bg-gray-500 rounded-full typing-dot-1"></span>
+                            <span class="w-1.5 h-1.5 bg-gray-500 rounded-full typing-dot-2"></span>
+                            <span class="w-1.5 h-1.5 bg-gray-500 rounded-full typing-dot-3"></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(indicator);
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        /**
+         * Hides and removes the bot typing indicator.
+         */
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        /**
+         * Creates and appends a standard message bubble.
+         */
+        function addMessage(text, sender, save = true) {
+            hideTypingIndicator();
+
+            if (save) {
+                currentChatMessages.push({ sender, text });
+            }
+
+            // --- Markdown and Link Rendering ---
+            let renderedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            renderedText = renderedText.replace(/\n/g, '<br>');
+            renderedText = renderedText.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" class="font-medium text-accent-maroon underline hover:text-primary-blue transition duration-150">${1}</a>');
+
+            const messageDiv = document.createElement('div');
+
+            if (sender === 'user') {
+                messageDiv.className = 'flex justify-end mb-4';
+                messageDiv.innerHTML = `
+                    <div class="flex items-start space-x-3 max-w-xs sm:max-w-md lg:max-w-lg">
+                        <div class="bg-primary-blue text-white p-3 rounded-2xl rounded-br-sm shadow-lg order-1">
+                            <p class="text-sm whitespace-pre-wrap">${renderedText}</p>
+                        </div>
+                        <div class="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-primary-blue order-2">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                `;
+            } else { // Bot or Human Agent (always rendered on the left)
+                const isHuman = chatMode === 'HUMAN';
+                messageDiv.className = 'flex justify-start mb-4';
+                messageDiv.innerHTML = `
+                    <div class="flex items-start space-x-3 max-w-xs sm:max-w-md lg:max-w-lg">
+                        <div class="flex-shrink-0 w-8 h-8 ${isHuman ? 'bg-accent-maroon text-white' : 'bg-primary-blue text-white'} rounded-full flex items-center justify-center">
+                            <i data-lucide="${isHuman ? 'person-standing' : 'bot'}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="bg-gray-100 text-gray-800 p-3 rounded-2xl rounded-tl-sm shadow-sm border border-gray-200/50">
+                            <p class="text-sm">${renderedText}</p>
+                            ${isHuman ? '<p class="text-xs mt-1 text-gray-500 font-semibold">Human Agent</p>' : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            chatMessages.appendChild(messageDiv);
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        /**
+         * Adds a non-user/non-bot system message for notifications.
+         */
+        function addSystemMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'text-center text-xs text-gray-500 italic my-2';
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+
+        /**
+         * Sends the user message for processing (AI calls Flask API, Human uses mock).
+         */
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            // Disable input/button while waiting for response
+            userInput.disabled = true;
+            sendButton.disabled = true;
+
+            // 1. Add user message and save
+            addMessage(message, 'user');
+            userInput.value = ''; // Clear input immediately
+            saveCurrentChat(); // Save after user message
+
+            // 2. Show typing indicator
+            showTypingIndicator();
+
+            let responseText = '';
+
+            try {
+                const url = window.location.origin + '/api/chat';
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.response || `Server responded with status ${response.status}`);
+                }
+
+                const data = await response.json();
+                responseText = data.response;
+
+                // 3. Add the resulting response and save
+                addMessage(responseText, 'model');
+                saveCurrentChat(); // Save after model response
+                initPastChats(); // Refresh history list after chat updated
+
+            } catch (error) {
+                console.error("Chat Error:", error.message);
+                addSystemMessage(error.message);
+            } finally {
+                // 5. Re-enable input/button
+                userInput.disabled = false;
+                sendButton.disabled = false;
+                userInput.focus();
+                hideTypingIndicator();
+            }
+        }
+
+
+        // --- File Handling (Mock logic remains) ---
+        function triggerFileInput() {
+            document.getElementById('file-input').click();
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                addMessage(`File attached: **${file.name}** (${(file.size / 1024).toFixed(2)} KB).`, 'user');
+                addSystemMessage("Note: File processing requires a server update for image or document handling.");
+            }
+        }
+
+
+        // --- Initialization ---
+
+        // Handle Form submission (Enter key press or button click)
+        messageForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            sendMessage();
+        });
+
+        // Initialize UI based on the default mode
+        window.addEventListener('load', () => {
+            fetchInitialMode();
+            scrollToBottom();
+        });
+
+    </script>
+</body>
+</html>
